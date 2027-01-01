@@ -19,6 +19,7 @@ public partial class App : System.Windows.Application
     private const long LogSoftLimitBytes = 256 * 1024;
     private NativeTrayIcon? _trayIcon;
     private System.Windows.Controls.ContextMenu? _trayMenu;
+    private System.Windows.Rect? _trayMenuScreenBounds;
     private MainWindow? _mainWindow;
     private bool _isExiting;
     private int _sessionEndingHandled;
@@ -171,6 +172,7 @@ public partial class App : System.Windows.Application
             tray.IsWheelEnabled = viewModel.CanAdjustBrightness;
             tray.DisplayConfigurationChanged += () => AsyncHelper.FireAndForget(
                 () => viewModel.HandleDisplayChangeAsync(), "display configuration change");
+            tray.MouseButtonDown += OnTrayMouseButtonDown;
         }
 
         _displayRefreshTimer = new DispatcherTimer(
@@ -353,7 +355,12 @@ public partial class App : System.Windows.Application
             Style = (Style)FindResource("TrayContextMenuStyle")
         };
         menu.Items.Add(exitItem);
-        menu.Closed += (_, _) => HideMainWindowIfInactive();
+        menu.Opened += (_, _) => CaptureTrayMenuBounds();
+        menu.Closed += (_, _) =>
+        {
+            _trayMenuScreenBounds = null;
+            HideMainWindowIfInactive();
+        };
         return menu;
     }
 
@@ -377,9 +384,63 @@ public partial class App : System.Windows.Application
         if (_trayMenu == null)
             return;
 
+        _trayMenuScreenBounds = null;
         _trayMenu.IsOpen = false;
         _trayMenu.Placement = PlacementMode.MousePoint;
         _trayMenu.IsOpen = true;
+    }
+
+    // A programmatically opened ContextMenu stays open on an outside click, so dismiss
+    // it on the raw-input button-down the tray sink already sees. Clicks on the icon
+    // belong to the Left/RightClick handlers, and clicks inside the menu to the items.
+    private void OnTrayMouseButtonDown(System.Drawing.Point point)
+    {
+        if (_trayMenu?.IsOpen != true || _trayMenuScreenBounds is not { } bounds)
+            return;
+        if (_trayIcon?.IsPointOverIcon(point) == true)
+            return;
+        if (bounds.Contains(new System.Windows.Point(point.X, point.Y)))
+            return;
+
+        _trayMenu.IsOpen = false;
+    }
+
+    private void CaptureTrayMenuBounds(int attempt = 0)
+    {
+        Dispatcher.InvokeAsync(() =>
+        {
+            if (_trayMenu?.IsOpen != true)
+                return;
+
+            FrameworkElement root = _trayMenu;
+            try
+            {
+                if (VisualTreeHelper.GetChildrenCount(_trayMenu) > 0 &&
+                    VisualTreeHelper.GetChild(_trayMenu, 0) is FrameworkElement child)
+                    root = child;
+            }
+            catch (InvalidOperationException)
+            {
+                // The popup is not in the visual tree yet; the retry below covers it.
+            }
+
+            if (root.RenderSize.Width <= 0 || root.RenderSize.Height <= 0)
+            {
+                if (attempt < 3)
+                    CaptureTrayMenuBounds(attempt + 1);
+                return;
+            }
+
+            try
+            {
+                _trayMenuScreenBounds = new System.Windows.Rect(
+                    root.PointToScreen(new System.Windows.Point(0, 0)), root.RenderSize);
+            }
+            catch (InvalidOperationException)
+            {
+                // Popup torn down between the open check and the conversion.
+            }
+        }, DispatcherPriority.Background);
     }
 
     private void ExitApplication()

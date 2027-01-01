@@ -50,6 +50,22 @@ public sealed class DisplayRecoveryTests
     public void NativeEvents_TriggerRecovery(int message, long eventCode, bool expected) =>
         Assert.Equal(expected, NativeTrayIcon.IsDisplayConfigurationMessage(message, eventCode));
 
+    [Theory]
+    [InlineData((ushort)0x0001, true)]   // left down
+    [InlineData((ushort)0x0004, true)]   // right down
+    [InlineData((ushort)0x0010, true)]   // middle down
+    [InlineData((ushort)0x0040, true)]   // X1 down
+    [InlineData((ushort)0x0100, true)]   // X2 down
+    [InlineData((ushort)0x0002, false)]  // left up
+    [InlineData((ushort)0x0008, false)]  // right up
+    [InlineData((ushort)0x0020, false)]  // middle up
+    [InlineData((ushort)0x0080, false)]  // X1 up
+    [InlineData((ushort)0x0200, false)]  // X2 up
+    [InlineData((ushort)0x0400, false)]  // wheel
+    [InlineData((ushort)0x0000, false)]
+    public void RawMouseFlags_DetectButtonDownsOnly(ushort buttonFlags, bool expected) =>
+        Assert.Equal(expected, NativeTrayIcon.IsMouseButtonDown(buttonFlags));
+
     [Fact]
     public async Task SlowStartup_DoesNotBlockConstruction()
     {

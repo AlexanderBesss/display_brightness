@@ -32,6 +32,16 @@ internal sealed class NativeTrayIcon : NativeWindow, IDisposable
     private const ushort GenericDesktopUsagePage = 0x01;
     private const ushort MouseUsage = 0x02;
     private const ushort RawMouseWheel = 0x0400;
+    // RI_MOUSE_*_BUTTON_DOWN values from winuser.h; each *_UP value is the next bit
+    // up, so the down test below must mask the raw flag, not match it exactly.
+    private const ushort RawMouseButton1Down = 0x0001;
+    private const ushort RawMouseButton2Down = 0x0004;
+    private const ushort RawMouseButton3Down = 0x0010;
+    private const ushort RawMouseButton4Down = 0x0040;
+    private const ushort RawMouseButton5Down = 0x0100;
+    private const ushort RawMouseButtonDownMask =
+        RawMouseButton1Down | RawMouseButton2Down | RawMouseButton3Down |
+        RawMouseButton4Down | RawMouseButton5Down;
     private const uint RawInputError = uint.MaxValue;
 
     // Window handle plus a non-zero id, deliberately without NIF_GUID: a leaked GUID is refused
@@ -50,6 +60,7 @@ internal sealed class NativeTrayIcon : NativeWindow, IDisposable
     public event Action<Point>? LeftClick;
     public event Action? RightClick;
     public event Action<int>? MouseWheel;
+    public event Action<Point>? MouseButtonDown;
     public event Action? DisplayConfigurationChanged;
 
     public bool IsWheelEnabled
@@ -165,6 +176,9 @@ internal sealed class NativeTrayIcon : NativeWindow, IDisposable
         (message == 0x0219 && eventCode is 0x0018 or 0x8000 or 0x8004) || // WM_DEVICECHANGE
         (message == 0x0218 && eventCode is 0x0007 or 0x0012); // resume / automatic resume
 
+    internal static bool IsMouseButtonDown(ushort buttonFlags) =>
+        (buttonFlags & RawMouseButtonDownMask) != 0;
+
     private static Point GetAnchorPoint(IntPtr messageParameter)
     {
         long packedCoordinates = messageParameter.ToInt64();
@@ -241,6 +255,8 @@ internal sealed class NativeTrayIcon : NativeWindow, IDisposable
 
             int mouseDataOffset = checked((int)headerSize);
             ushort buttonFlags = unchecked((ushort)Marshal.ReadInt16(buffer, mouseDataOffset + 4));
+            if (IsMouseButtonDown(buttonFlags))
+                MouseButtonDown?.Invoke(Cursor.Position);
             if ((buttonFlags & RawMouseWheel) == 0)
                 return;
 

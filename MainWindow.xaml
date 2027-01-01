@@ -19,15 +19,6 @@
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
         <utilities:EmptyStringToNullConverter x:Key="EmptyToNull"/>
 
-        <SolidColorBrush x:Key="WindowBrush" Color="#11131A"/>
-        <SolidColorBrush x:Key="SurfaceBrush" Color="#181B24"/>
-        <SolidColorBrush x:Key="CardBrush" Color="#1C202A"/>
-        <SolidColorBrush x:Key="BorderBrush" Color="#2A2F3D"/>
-        <SolidColorBrush x:Key="PrimaryBrush" Color="#8174F2"/>
-        <SolidColorBrush x:Key="PrimarySoftBrush" Color="#2B2850"/>
-        <SolidColorBrush x:Key="TextBrush" Color="#F4F5FA"/>
-        <SolidColorBrush x:Key="MutedTextBrush" Color="#A3A9BA"/>
-        <SolidColorBrush x:Key="SubtleTextBrush" Color="#747B8F"/>
 
         <Style x:Key="IconButtonStyle" TargetType="Button">
             <Setter Property="Width" Value="36"/>
@@ -202,7 +193,7 @@
         </Style>
     </Window.Resources>
 
-    <Border x:Name="WindowChrome" Margin="20" Background="{StaticResource WindowBrush}" BorderBrush="#313746" BorderThickness="1" CornerRadius="18">
+    <Border x:Name="WindowChrome" Margin="20" Background="{StaticResource WindowBrush}" BorderBrush="{StaticResource ChromeBorderBrush}" BorderThickness="1" CornerRadius="18">
         <Border.Effect>
             <DropShadowEffect BlurRadius="18" ShadowDepth="2" Direction="270" Color="#000000" Opacity="0.32" RenderingBias="Quality"/>
         </Border.Effect>
@@ -328,17 +319,17 @@
                                                                    Text="{Binding RefreshRateText}" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource MutedTextBrush}"
                                                                    Visibility="{Binding HasRefreshRate, Converter={StaticResource BoolToVis}}"/>
                                                         <Border Grid.Column="2" Width="22" Height="22" Margin="7,0,0,0"
-                                                                VerticalAlignment="Center" Background="#3A2D18" CornerRadius="7"
+                                                                VerticalAlignment="Center" Background="{StaticResource WarningSoftBrush}" CornerRadius="7"
                                                                 Visibility="{Binding HasPendingPanelProtectNotification, Converter={StaticResource BoolToVis}}"
                                                                 ToolTip="{Binding PanelProtectNotificationTooltip}"
                                                                 AutomationProperties.Name="{Binding PanelProtectNotificationTooltip}">
                                                             <Viewbox Width="15" Height="15">
                                                                 <Canvas Width="24" Height="24">
-                                                                    <Path Stroke="#FFBF47" StrokeThickness="1.8" StrokeLineJoin="Round"
+                                                                    <Path Stroke="{StaticResource WarningBrush}" StrokeThickness="1.8" StrokeLineJoin="Round"
                                                                           Data="M12,2 L20,5 L20,11 C20,16 16.6,20 12,22 C7.4,20 4,16 4,11 L4,5 Z"/>
-                                                                    <Path Stroke="#FFBF47" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                                                    <Path Stroke="{StaticResource WarningBrush}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                                                                           Data="M12,7 L12,14"/>
-                                                                    <Ellipse Width="2.4" Height="2.4" Canvas.Left="10.8" Canvas.Top="16.3" Fill="#FFBF47"/>
+                                                                    <Ellipse Width="2.4" Height="2.4" Canvas.Left="10.8" Canvas.Top="16.3" Fill="{StaticResource WarningBrush}"/>
                                                                 </Canvas>
                                                             </Viewbox>
                                                         </Border>
@@ -406,7 +397,7 @@
                                                             <TextBlock Text="{Binding LastPanelProtectExplanationText}" FontSize="12" Foreground="{StaticResource MutedTextBrush}"/>
                                                         </WrapPanel>
                                                         <TextBlock Text="{Binding OledOperationMessage}" Margin="0,5,0,0"
-                                                                   Foreground="#FFBF47" FontSize="11" TextWrapping="Wrap"
+                                                                   Foreground="{StaticResource WarningBrush}" FontSize="11" TextWrapping="Wrap"
                                                                    Visibility="{Binding HasOledOperationMessage, Converter={StaticResource BoolToVis}}"/>
                                                     </StackPanel>
                                                     <Button Grid.Column="1" Style="{StaticResource PanelProtectIconButtonStyle}"

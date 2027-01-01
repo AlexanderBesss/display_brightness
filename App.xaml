@@ -3,6 +3,20 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              Startup="App_OnStartup">
     <Application.Resources>
+        <!-- Shared by MainWindow and ConfirmDialogWindow; define a colour here, not per window. -->
+        <SolidColorBrush x:Key="WindowBrush" Color="#11131A"/>
+        <SolidColorBrush x:Key="SurfaceBrush" Color="#181B24"/>
+        <SolidColorBrush x:Key="CardBrush" Color="#1C202A"/>
+        <SolidColorBrush x:Key="BorderBrush" Color="#2A2F3D"/>
+        <SolidColorBrush x:Key="ChromeBorderBrush" Color="#313746"/>
+        <SolidColorBrush x:Key="PrimaryBrush" Color="#8174F2"/>
+        <SolidColorBrush x:Key="PrimarySoftBrush" Color="#2B2850"/>
+        <SolidColorBrush x:Key="TextBrush" Color="#F4F5FA"/>
+        <SolidColorBrush x:Key="MutedTextBrush" Color="#A3A9BA"/>
+        <SolidColorBrush x:Key="SubtleTextBrush" Color="#747B8F"/>
+        <SolidColorBrush x:Key="WarningBrush" Color="#FFBF47"/>
+        <SolidColorBrush x:Key="WarningSoftBrush" Color="#3A2D18"/>
+
         <Style x:Key="TrayContextMenuStyle" TargetType="{x:Type ContextMenu}">
             <Setter Property="OverridesDefaultStyle" Value="True"/>
             <Setter Property="Background" Value="Transparent"/>
